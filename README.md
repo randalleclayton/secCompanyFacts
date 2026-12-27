@@ -49,6 +49,15 @@ secAnnual(apple, c("RevenueFromContractWithCustomerExcludingAssessedTax",
                    "Revenues", "SalesRevenueNet"))
 ```
 
+One figure per quarter. The fourth quarter is rarely reported by itself, and cash flows only as
+totals for the year to date, so `secQuarterly()` works those out by subtraction and marks them
+`derived`:
+
+```r
+secQuarterly(apple, "NetIncomeLoss")
+secQuarterly(apple, "NetCashProvidedByUsedInOperatingActivities")
+```
+
 Several companies:
 
 ```r

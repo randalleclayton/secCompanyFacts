@@ -47,55 +47,64 @@ secAnnual <- function(facts, tag, unit = NULL) {
   days <- as.numeric(annual$end - annual$start)
   full_year <- !is.na(days) & days >= 350 & days <= 380
   x <- annual[annual$tag %in% tag &
-                (full_year | (is.na(annual$start) & on_year_end(annual, full_year))), ]
+                (full_year | (is.na(annual$start) & on_period_end(annual, full_year))), ]
 
-  if (is.null(unit)) {
-    units <- unique(x$unit)
-    if (length(units) > 1) {
-      stop("These figures come in several units: ", paste(units, collapse = ", "),
-           ". Choose one with `unit`.", call. = FALSE)
-    }
-  } else {
-    x <- x[x$unit %in% unit, ]
-  }
+  x <- choose_unit(x, unit)
 
-  # Filings can date the same year end a few days apart (31 December in one,
-  # 1 January in the next), so days close together count as one year.
-  x <- x[order(x$cik, x$end, method = "radix"), ]
-  gap <- c(Inf, as.numeric(diff(x$end)))[seq_len(nrow(x))]
-  year <- cumsum(!duplicated(x$cik) | gap > 15)
+  year <- same_day_groups(x$cik, x$end)
 
   # Best row first within each year: preferred tag, then latest filing.
   best <- order(year, match(x$tag, tag), -as.numeric(x$filed), x$accn,
                 method = "radix")
   x <- x[best[!duplicated(year[best])], ]
-  warn_overlap(x)
+  warn_overlap(x, 340, "a year")
   x[c("cik", "entity", "end", "value", "unit", "tag", "form", "filed", "accn")]
 }
 
-# After a change of year end, a company may report full years to both dates.
-warn_overlap <- function(x) {
+# Keep one unit; with several to choose from, the user has to say which.
+choose_unit <- function(x, unit) {
+  if (!is.null(unit)) return(x[x$unit %in% unit, ])
+  units <- unique(x$unit)
+  if (length(units) > 1) {
+    stop("These figures come in several units: ", paste(units, collapse = ", "),
+         ". Choose one with `unit`.", call. = FALSE)
+  }
+  x
+}
+
+# Number the days so that each company's days close together share a number.
+# Filings can date the same period end a few days apart: 31 December in one,
+# 1 January in the next. Numbers rise with company, then date.
+same_day_groups <- function(cik, day) {
+  o <- order(cik, day, method = "radix")
+  gap <- c(Inf, diff(as.numeric(day[o])))[seq_along(o)]
+  group <- integer(length(o))
+  group[o] <- cumsum(!duplicated(cik[o]) | gap > 15)
+  group
+}
+
+# After a change of year end, a company may report periods to both dates.
+warn_overlap <- function(x, min_days, period) {
   gap <- c(Inf, as.numeric(diff(x$end)))[seq_len(nrow(x))]
-  short <- duplicated(x$cik) & gap < 340
+  short <- duplicated(x$cik) & gap < min_days
   if (any(short)) {
-    warning("Less than a year apart, probably after a change of year end: ",
+    warning("Less than ", period, " apart, probably after a change of year end: ",
             paste(unique(x$entity[short]), collapse = ", "), " (",
-            paste(x$end[short], collapse = ", "), "). Check before adding years ",
-            "together or working out growth.", call. = FALSE)
+            paste(x$end[short], collapse = ", "), "). Check before adding ",
+            "figures together or working out growth.", call. = FALSE)
   }
 }
 
 annual_forms <- c("10-K", "10-K/A", "20-F", "20-F/A", "40-F", "40-F/A")
 
-# Which rows are dated on the last day of a fiscal year? Annual reports also
-# hold balances on other days (quarter ends, the date of an acquisition). A
-# year end is a day on which full-year figures end, or the day before they
-# start, which covers the oldest balance sheet.
-on_year_end <- function(annual, full_year) {
+# Which rows are dated on the last day of a period (a fiscal year, say)? Filings
+# also hold balances on other days, such as the date of an acquisition. A period
+# end is a day on which figures for a period end, or the day before they start,
+# which covers the oldest balance sheet. `is_period` marks those figures.
+on_period_end <- function(x, is_period) {
   key <- function(cik, day) paste(cik, as.numeric(day))
-  y <- unique(annual[full_year, c("cik", "tag", "start", "end")])
-  ends <- c(key(y$cik, y$end), key(y$cik, y$start - 1))
-  key(annual$cik, annual$end) %in% ends
+  y <- unique(x[is_period, c("cik", "start", "end")])
+  key(x$cik, x$end) %in% c(key(y$cik, y$end), key(y$cik, y$start - 1))
 }
 
 unknown_tag <- function(tag, known) {
