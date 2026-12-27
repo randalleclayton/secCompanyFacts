@@ -65,12 +65,27 @@ both <- bind_rows(lapply(c("AAPL", "MSFT"), secCompanyFacts))
 secAnnual(both, "NetIncomeLoss")
 ```
 
+One figure for all companies, in a single request:
+
+```r
+secFrame("NetIncomeLoss", 2025)
+```
+
+Funds, subsidiaries and unlisted companies are included. To keep those with a ticker symbol:
+
+```r
+secFrame("NetIncomeLoss", 2025) |>
+  inner_join(distinct(secTickers(), cik, .keep_all = TRUE), by = "cik")
+```
+
 ## Things to know
 
 - **`fy` and `fp` describe the filing, not the figure.** A 2025 10-K gives 2024's figures
   `fy` 2025. Use `start` and `end`.
 - **Companies change tags over time.** Revenue, for one, is often under two or three; `first` and
   `last` in `secFindTag()` show when each was used.
+- **Filings contain mistakes.** Some companies file millions as billions, say. They stand out in
+  `secFrame()`, where the largest figures come first, so check any that surprise you.
 - **Per-share figures aren't adjusted for later splits.** With `secAnnual()`, the last two or
   three years before a split are usually restated and earlier ones aren't, so the series can jump.
 - **Not included:** figures by segment, product or share class, a company's own custom tags,

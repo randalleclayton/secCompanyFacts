@@ -64,7 +64,10 @@ sec_download <- function(url, not_found = NULL) {
     refused(paste0("The SEC refused the request (HTTP ", status, "). Check ",
                    "SEC_USER_AGENT, and wait at least 10 minutes."))
   }
-  if (status == 404 && !is.null(not_found)) stop(not_found, call. = FALSE)
+  if (status == 404 && !is.null(not_found)) {
+    stop(structure(class = c("sec_not_found", "error", "condition"),
+                   list(message = not_found, call = NULL)))
+  }
   if (status >= 400) {
     stop("SEC request failed (HTTP ", status, "): ", url, call. = FALSE)
   }
