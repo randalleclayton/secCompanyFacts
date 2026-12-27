@@ -30,10 +30,10 @@ of class `"sec_saved_copy"`. A refusal by the SEC has class `"sec_refused"` as
 well, whether it ends as that warning or as an error.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))) withAutoprint(\{ # examplesIf}
 # Apple's list of filings
 f <- secDownload("https://data.sec.gov/submissions/CIK0000320193.json",
-                 "apple_filings.json")
+                 tempfile(fileext = ".json"))
 filings <- jsonlite::fromJSON(f)
-}
+\dontshow{\}) # examplesIf}
 }

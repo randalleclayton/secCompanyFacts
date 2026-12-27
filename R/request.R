@@ -90,13 +90,11 @@ sec_download <- function(url, not_found = NULL) {
 #'   `.json` is saved only if it is valid JSON.
 #' @inheritParams secCompanyFacts
 #' @return The path of the file, invisibly.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))
 #' # Apple's list of filings
 #' f <- secDownload("https://data.sec.gov/submissions/CIK0000320193.json",
-#'                  "apple_filings.json")
+#'                  tempfile(fileext = ".json"))
 #' filings <- jsonlite::fromJSON(f)
-#' }
 #' @export
 secDownload <- function(url, file, max_age_days = 1) {
   if (!grepl("^https://([a-z]+\\.)?sec\\.gov/", url)) {

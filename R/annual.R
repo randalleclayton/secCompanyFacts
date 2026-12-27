@@ -30,13 +30,11 @@
 #' @return A tibble with one row per company and fiscal year, oldest first:
 #'   `cik`, `entity`, `end` (the last day of the fiscal year), `value`, `unit`,
 #'   `tag`, `form`, `filed` and `accn` (the filing the figure came from).
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))
 #' apple <- secCompanyFacts("AAPL")
 #' secAnnual(apple, "NetIncomeLoss")
 #' secAnnual(apple, c("RevenueFromContractWithCustomerExcludingAssessedTax",
 #'                    "Revenues", "SalesRevenueNet"))
-#' }
 #' @export
 secAnnual <- function(facts, tag, unit = NULL) {
   needed <- c("cik", "entity", "tag", "unit", "start", "end", "value", "form",

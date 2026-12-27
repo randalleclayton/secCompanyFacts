@@ -18,12 +18,10 @@
 #' @return A tibble with one row per tag and unit: `tag`, `label`, `unit`,
 #'   `filings` (how many filings use it), `first` and `last` (the earliest and
 #'   latest dates it has figures for), `taxonomy` and `description`.
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))
 #' apple <- secCompanyFacts("AAPL")
 #' secFindTag(apple, "repurchase")
 #' secFindTag(apple, "earnings share diluted")
-#' }
 #' @export
 secFindTag <- function(facts, words = "") {
   needed <- c("taxonomy", "tag", "label", "unit", "end", "accn", "description")

@@ -34,11 +34,9 @@
 #'       `"CY2025Q4I"`, given on one row for each period it covers.}
 #'     \item{description}{The tag's full definition.}
 #'   }
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))
 #' apple <- secCompanyFacts("AAPL")
 #' apple <- secCompanyFacts(CIK = 320193)
-#' }
 #' @export
 secCompanyFacts <- function(symbol = NULL, CIK = NULL, max_age_days = 1) {
   if (is.null(symbol) == is.null(CIK)) {

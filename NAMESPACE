@@ -2,6 +2,7 @@
 
 export(secAnnual)
 export(secCIK)
+export(secClearCache)
 export(secCompanyFacts)
 export(secDownload)
 export(secFindTag)

@@ -33,12 +33,10 @@
 #' @return A tibble with one row per company, largest value first: `cik`,
 #'   `entity`, `location` (such as `"US-CA"`, often missing), `start` and `end` (`start` is `NA`
 #'   for a balance), `value`, `unit`, `tag` and `accn` (the filing it came from).
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))
 #' secFrame("NetIncomeLoss", 2025)
 #' secFrame("Assets", 2025, quarter = 2)
 #' secFrame("EarningsPerShareDiluted", 2025, unit = "USD/shares")
-#' }
 #' @export
 secFrame <- function(tag, year, quarter = NULL, unit = "USD",
                      taxonomy = "us-gaap", max_age_days = 1) {

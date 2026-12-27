@@ -32,9 +32,9 @@ Check `last`: a tag the company has stopped using has an old date there, and
 another tag has probably taken over.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))) withAutoprint(\{ # examplesIf}
 apple <- secCompanyFacts("AAPL")
 secFindTag(apple, "repurchase")
 secFindTag(apple, "earnings share diluted")
-}
+\dontshow{\}) # examplesIf}
 }

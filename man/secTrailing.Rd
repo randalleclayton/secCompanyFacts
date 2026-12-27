@@ -59,9 +59,9 @@ quarter's figure and a message.
 }
 
 \examples{
-\dontrun{
+\dontshow{if (interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))) withAutoprint(\{ # examplesIf}
 apple <- secCompanyFacts("AAPL")
 secTrailing(apple, "NetIncomeLoss")
 secTrailing(apple, "StockholdersEquity")
-}
+\dontshow{\}) # examplesIf}
 }

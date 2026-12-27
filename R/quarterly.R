@@ -31,12 +31,10 @@
 #'   is `NA` for a balance), `value`, `unit`, `tag`, `derived`, `form`, `filed`
 #'   and `accn` (the filing the figure came from; for a derived one, the filing
 #'   with the longer period).
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))
 #' apple <- secCompanyFacts("AAPL")
 #' secQuarterly(apple, "NetIncomeLoss")
 #' secQuarterly(apple, "NetCashProvidedByUsedInOperatingActivities")
-#' }
 #' @export
 secQuarterly <- function(facts, tag, unit = NULL) {
   needed <- c("cik", "entity", "tag", "unit", "start", "end", "value", "form",

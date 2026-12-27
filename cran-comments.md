@@ -1,0 +1,17 @@
+## Test environments
+
+* local macOS, current R release
+
+## R CMD check results
+
+0 errors, 0 warnings, 1 note: this is a new submission.
+
+## Notes for the reviewer
+
+* Examples and vignette code download data from the US Securities and Exchange Commission (SEC).
+  The SEC requires a contact address from everyone who downloads, given in the environment variable
+  SEC_USER_AGENT, so the examples run only in an interactive session where it is set.
+  The tests don't use the network.
+* www.sec.gov answers some automated link checks with HTTP 403. The addresses work in a browser.
+* Files are saved in `tools::R_user_dir("secCompanyFacts", "cache")`, or a folder the user
+  chooses. `secClearCache()` deletes them.

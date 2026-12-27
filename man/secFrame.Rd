@@ -61,9 +61,9 @@ filing itself.
 }
 
 \examples{
-\dontrun{
+\dontshow{if (interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))) withAutoprint(\{ # examplesIf}
 secFrame("NetIncomeLoss", 2025)
 secFrame("Assets", 2025, quarter = 2)
 secFrame("EarningsPerShareDiluted", 2025, unit = "USD/shares")
-}
+\dontshow{\}) # examplesIf}
 }

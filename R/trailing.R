@@ -36,12 +36,10 @@
 #'   `unit`, `tag`, `year`, `ytd` and `ytd_before` (the parts: the last fiscal
 #'   year, this year to date, and the same part of last year; `NA` if not
 #'   needed), and `form`, `filed` and `accn` (the latest report used).
-#' @examples
-#' \dontrun{
+#' @examplesIf interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))
 #' apple <- secCompanyFacts("AAPL")
 #' secTrailing(apple, "NetIncomeLoss")
 #' secTrailing(apple, "StockholdersEquity")
-#' }
 #' @export
 secTrailing <- function(facts, tag, unit = NULL) {
   needed <- c("cik", "entity", "tag", "unit", "start", "end", "value", "form",

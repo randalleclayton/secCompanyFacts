@@ -49,8 +49,8 @@ Figures broken down by segment, product or share class aren't in the SEC's
 service, so they aren't here either.
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))) withAutoprint(\{ # examplesIf}
 apple <- secCompanyFacts("AAPL")
 apple <- secCompanyFacts(CIK = 320193)
-}
+\dontshow{\}) # examplesIf}
 }

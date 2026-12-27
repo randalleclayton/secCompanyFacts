@@ -17,7 +17,7 @@ Also: `secTickers()` lists the SEC's symbols, and `secCIK("AAPL")` looks one up.
 
 ## Set up
 
-1. Install from this folder: `devtools::install("path/to/secCompanyFacts")`
+1. Install it: `remotes::install_github("randalleclayton/secCompanyFacts")`
 2. The SEC asks who is downloading. Add this line to `~/.Renviron`, then restart R:
 
    ```
@@ -25,7 +25,7 @@ Also: `secTickers()` lists the SEC's symbols, and `secCIK("AAPL")` looks one up.
    ```
 
 New to SEC data? Start with the guide, [Getting started with SEC company
-data](vignettes/getting-started.Rmd). It includes a table of common figures and their tags.
+data](https://github.com/randalleclayton/secCompanyFacts/blob/main/vignettes/getting-started.Rmd). It includes a table of common figures and their tags.
 
 ## Examples
 
@@ -113,7 +113,8 @@ secDownload("https://data.sec.gov/submissions/CIK0000320193.json", "apple_filing
 
 Requests are at least 5 seconds apart. Responses are saved and reused for a day (30 days for
 the ticker list); use `max_age_days = 0` for a fresh copy. After a refusal by the SEC, nothing
-is sent for 10 minutes.
+is sent for 10 minutes. `secClearCache()` deletes saved files; a large company's is several
+megabytes.
 
 | Option | Default |
 |---|---|
@@ -122,4 +123,4 @@ is sent for 10 minutes.
 
 ## License
 
-MIT: free to use, change and share, with credit. See [LICENSE.md](LICENSE.md).
+MIT: free to use, change and share, with credit.

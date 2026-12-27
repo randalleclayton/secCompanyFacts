@@ -5,9 +5,15 @@ Authors@R: person("Randy", "Clayton", email = "randyclayto@gmail.com", role = c(
 Description: Downloads every tagged figure a company has reported to the US
     Securities and Exchange Commission (SEC), from its free 'companyfacts'
     service, and returns them as one data frame. Look a company up by ticker
-    symbol or by its SEC number (CIK). Requests are spaced out and responses
-    are saved on disk, in keeping with the SEC's fair access rules.
+    symbol or by its SEC number (CIK). Functions pick out one figure for each
+    fiscal year, each quarter or the last twelve months, search for tags, and
+    compare all companies on one figure. Requests are spaced out and responses
+    are saved on disk, in keeping with the SEC's fair access rules. The service
+    is described at
+    <https://www.sec.gov/search-filings/edgar-application-programming-interfaces>.
 License: MIT + file LICENSE
+URL: https://github.com/randalleclayton/secCompanyFacts
+BugReports: https://github.com/randalleclayton/secCompanyFacts/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports:

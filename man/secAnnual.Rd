@@ -47,10 +47,10 @@ on the old basis and the series can jump.
 }
 
 \examples{
-\dontrun{
+\dontshow{if (interactive() && nzchar(Sys.getenv("SEC_USER_AGENT"))) withAutoprint(\{ # examplesIf}
 apple <- secCompanyFacts("AAPL")
 secAnnual(apple, "NetIncomeLoss")
 secAnnual(apple, c("RevenueFromContractWithCustomerExcludingAssessedTax",
                    "Revenues", "SalesRevenueNet"))
-}
+\dontshow{\}) # examplesIf}
 }
