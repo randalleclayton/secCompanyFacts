@@ -188,3 +188,102 @@ test_that("every figure's parts exist", {
   expect_true(all(needs %in% c(names(metric_list), names(metric_parts))))
   expect_false(anyNA(secMetrics()))
 })
+
+# A year to December 2024, and nine months of 2025 and of the year before.
+nine_months <- function(tag, year, ytd, before, unit = "USD", filed = "2025-11-01") {
+  rbind(fact("2024-12-31", year, "2025-02-01", tag, "2024-01-01", unit = unit),
+        fact("2025-09-30", ytd, filed, tag, "2025-01-01", "10-Q", unit),
+        fact("2024-09-30", before, filed, tag, "2024-01-01", "10-Q", unit))
+}
+balance <- function(tag, end, value, filed, form) {
+  fact(end, value, filed, tag, NA, form)
+}
+
+test_that("a row for the last 12 months can be added", {
+  x <- rbind(nine_months("NetIncomeLoss", 100, 90, 70),
+             nine_months("Revenues", 1000, 800, 700),
+             balance("StockholdersEquity", "2024-09-30", 400, "2024-11-01", "10-Q"),
+             balance("StockholdersEquity", "2024-12-31", 450, "2025-02-01", "10-K"),
+             balance("StockholdersEquity", "2025-09-30", 600, "2025-11-01", "10-Q"))
+  d <- financials(x, c("net_income", "net_margin", "equity", "roe"), 10, TRUE)
+  expect_named(d, c("year", "end", "net_income", "net_margin", "equity", "roe"))
+  expect_equal(d$year, c(2024, NA))
+  expect_equal(d$end, as.Date(c("2024-12-31", "2025-09-30")))
+  expect_equal(d$net_income, c(100, 120))
+  expect_equal(d$net_margin[2], 120 / 1100)
+  expect_equal(d$equity[2], 600)
+  expect_equal(d$roe[2], 120 / 500)  # equity at the start and end of the 12 months
+  expect_named(financials(x, "roe", 10), c("year", "roe"))
+})
+
+test_that("after an annual report there is no extra row, and a message", {
+  expect_message(d <- financials(two_years, "revenue", 10, TRUE), "latest fiscal year")
+  expect_equal(d$year, 2023:2024)
+  expect_equal(d$end, as.Date(c("2023-12-31", "2024-12-31")))
+})
+
+test_that("the last 12 months are right after a split since the annual report", {
+  shares <- "WeightedAverageNumberOfDilutedSharesOutstanding"
+  x <- rbind(nine_months("NetIncomeLoss", 800, 900, 600),
+             nine_months("EarningsPerShareDiluted", 8, 2.25, 1.5, "USD/shares"),
+             nine_months(shares, 100, 400, 400, "shares"),
+             fact("2024-09-30", 6, "2024-11-01", "EarningsPerShareDiluted", "2024-01-01",
+                  "10-Q", "USD/shares"),
+             fact("2024-09-30", 100, "2024-11-01", shares, "2024-01-01", "10-Q", "shares"),
+             fact("2025-09-30", 404, "2025-11-01", shares, "2025-07-01", "10-Q", "shares"))
+  expect_message(d <- financials(x, c("eps", "shares_diluted"), 10, TRUE), "4-for-1")
+  expect_equal(d$eps, c(2, 2.75))
+  expect_equal(d$shares_diluted, c(400, 404))
+})
+
+test_that("dividends given only by quarter are added up", {
+  tag <- "CommonStockDividendsPerShareDeclared"
+  quarter <- function(start, end, value) {
+    fact(end, value, "2025-11-01", tag, start, "10-Q", "USD/shares")
+  }
+  x <- rbind(nine_months("NetIncomeLoss", 100, 90, 70),
+             fact("2024-12-31", 4, "2025-02-01", tag, "2024-01-01", unit = "USD/shares"),
+             quarter("2024-01-01", "2024-03-31", 1), quarter("2024-04-01", "2024-06-30", 1),
+             quarter("2024-07-01", "2024-09-30", 1), quarter("2025-01-01", "2025-03-31", 1.1),
+             quarter("2025-04-01", "2025-06-30", 1.1), quarter("2025-07-01", "2025-09-30", 1.1))
+  last <- function(x) {
+    financials(x, c("net_income", "dividends_per_share"), 10, TRUE)$dividends_per_share[2]
+  }
+  expect_equal(last(x), 4.3)
+  expect_equal(last(x[x$end != as.Date("2025-06-30"), ]), NA_real_)
+})
+
+test_that("a tag that differs from the fiscal year's isn't used", {
+  x <- rbind(nine_months("NetIncomeLoss", 100, 90, 70),
+             fact("2024-12-31", 1000, "2025-02-01", "Revenues", "2024-01-01"),
+             nine_months("RevenueFromContractWithCustomerExcludingAssessedTax", 600, 500, 450))
+  expect_equal(financials(x, c("net_income", "revenue"), 10, TRUE)$revenue, c(1000, NA))
+})
+
+test_that("a balance a thousand times too small is given with a warning", {
+  x <- rbind(nine_months("NetIncomeLoss", 100, 90, 70),
+             balance("LongTermDebt", "2024-12-31", 8e9, "2025-02-01", "10-K"),
+             balance("LongTermDebt", "2025-09-30", 8000, "2025-11-01", "10-Q"))
+  expect_warning(d <- financials(x, "debt", 10, TRUE), "LongTermDebt looks wrong .*8,000")
+  expect_equal(d$debt, c(8e9, 8000))
+})
+
+test_that("suspicious figures in the last 12 months are named", {
+  x <- rbind(nine_months("NetIncomeLoss", 8e9, 7e9, 6e9),
+             nine_months("EarningsPerShareDiluted", 8, 7, 6, "USD/shares"),
+             fact("2024-12-31", 1e9, "2025-02-01",
+                  "WeightedAverageNumberOfDilutedSharesOutstanding", unit = "shares"),
+             fact("2025-09-30", 1000, "2025-11-01",
+                  "WeightedAverageNumberOfDilutedSharesOutstanding", "2025-07-01", "10-Q",
+                  "shares"))
+  w <- capture_warnings(d <- financials(x, "shares_diluted", 10, TRUE))
+  expect_match(w, "shares_diluted looks wrong .* for the last 12 months", all = FALSE)
+  expect_equal(d$shares_diluted, c(1e9, 1000))
+})
+
+test_that("an empty table has the end column too, and the option is checked", {
+  x <- fact("2024-12-31", 1, "2025-02-01", "Revenue", form = "20-F")
+  expect_warning(d <- financials(x, "eps", 10, TRUE), "US GAAP")
+  expect_named(d, c("year", "end", "eps"))
+  expect_error(secFinancials("AAPL", last_12_months = NA), "TRUE or FALSE")
+})

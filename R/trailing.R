@@ -60,12 +60,9 @@ secTrailing <- function(facts, tag, unit = NULL) {
   companies <- companies[!duplicated(companies$cik), ]
   rows <- lapply(companies$cik, function(cik) {
     mine <- x[x$cik == cik, ]
-    p <- periods[periods$cik == cik, ]
-    full_year <- p$form %in% annual_forms & p$days >= 350
-    end <- latest_day(p$end)
-    year_end <- latest_day(p$end[full_year])
+    last <- latest_ends(periods[periods$cik == cik, ])
     for (t in tag) {
-      row <- trailing_row(mine[mine$tag == t, ], end, year_end)
+      row <- trailing_row(mine[mine$tag == t, ], last$period, last$year)
       if (!is.null(row)) return(row)
     }
     NULL
@@ -90,13 +87,18 @@ secTrailing <- function(facts, tag, unit = NULL) {
   out
 }
 
+# The last day of a company's latest period, and of its latest fiscal year.
+latest_ends <- function(periods) {
+  full_year <- periods$form %in% annual_forms & periods$days >= 350
+  list(period = latest_day(periods$end), year = latest_day(periods$end[full_year]))
+}
+
 # One company's figure under one tag, or NULL.
 trailing_row <- function(x, end, year_end) {
   latest <- function(keep) {
     x <- x[which(keep), ]
     x[order(-as.numeric(x$filed), x$accn, method = "radix"), ][1, ]
   }
-  near <- function(day, target) abs(as.numeric(day - target)) <= 15
   found <- function(...) all(vapply(list(...), function(r) !is.na(r$value), NA))
   if (!nrow(x) || is.na(end)) return(NULL)
   at_end <- near(x$end, end)
@@ -137,6 +139,8 @@ trailing_row <- function(x, end, year_end) {
   row$mixed <- before$mixed
   row
 }
+
+near <- function(day, target) abs(as.numeric(day - target)) <= 15
 
 # The same part of last year, from the filing on the same basis as the year.
 #

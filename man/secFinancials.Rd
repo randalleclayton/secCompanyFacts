@@ -8,6 +8,7 @@ secFinancials(
   symbol,
   metrics = c("revenue", "net_income", "eps", "dividends_per_share"),
   years = 10,
+  last_12_months = FALSE,
   max_age_days = 1
 )
 }
@@ -19,12 +20,15 @@ secFinancials(
 \item{years}{How many of the latest fiscal years to give. The SEC's data goes
 back to about 2009.}
 
+\item{last_12_months}{Add a row for the last twelve months?}
+
 \item{max_age_days}{Use the saved copy if it is no older than this many
 days. `0` always downloads; `Inf` never replaces a saved copy.}
 }
 \value{
 A tibble with one row per fiscal year, oldest first: `year`, then a
   column for each of `metrics`. With several symbols, `symbol` comes first.
+  With `last_12_months`, `end` follows `year`, and a row may be added.
   Amounts are in US dollars unless a message says otherwise. Ratios are
   fractions: 0.25 is 25%.
 }
@@ -49,6 +53,21 @@ shares doesn't fit the earnings per share. Other mistakes can go unnoticed.
 first week of January counts as the year before. Some companies, mostly
 retailers, name their years differently.
 }
+\section{The last 12 months}{
+
+With `last_12_months = TRUE`, a last row covers the twelve months to the latest
+quarterly report: the last fiscal year, plus this year to date, less the same
+part of last year. See [secTrailing()] for how that works. Its `year` is `NA`,
+and a column `end` gives the last day each row covers. Just after an annual
+report, the last 12 months are the latest fiscal year, so there is no extra
+row, and a message says so.
+
+In that row, balances such as `debt` are those at the end of the latest quarter,
+and `shares_diluted` is that quarter's average, as averages can't be added up.
+Earnings per share are added up, which is the usual way but not exact. More
+figures are `NA` than for a fiscal year, as quarterly reports have less in them.
+}
+
 \section{Stock splits}{
 
 Per-share figures and numbers of shares are all put on the basis of the
@@ -64,5 +83,8 @@ secFinancials("AAPL", c("eps", "dividends_per_share"))
 
 # Two companies compared
 secFinancials(c("KO", "PEP"), c("revenue", "net_margin", "roe"), years = 5)
+
+# With the twelve months to the latest quarterly report
+secFinancials("MSFT", years = 3, last_12_months = TRUE)
 \dontshow{\}) # examplesIf}
 }

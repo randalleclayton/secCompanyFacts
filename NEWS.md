@@ -3,7 +3,8 @@
 First release.
 
 * `secFinancials()` gives a simple table of a company's main figures by year, such as earnings and
-  dividends per share, adjusted for stock splits. `secMetrics()` lists the figures.
+  dividends per share, adjusted for stock splits. It can add a row for the last
+  twelve months. `secMetrics()` lists the figures.
 * `secCompanyFacts()` gets every figure a company has tagged in its SEC filings.
 * `secAnnual()`, `secQuarterly()` and `secTrailing()` pick out one figure for each year, each
   quarter, or the last twelve months.

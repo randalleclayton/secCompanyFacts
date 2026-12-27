@@ -16,7 +16,8 @@ secFinancials("AAPL", c("eps", "dividends_per_share"))
 
 That is the last ten fiscal years, adjusted for stock splits. `secMetrics()` lists the figures you
 can ask for, such as `revenue`, `gross_margin`, `ebitda`, `roe` and `debt_to_equity`. Several
-companies work too: `secFinancials(c("KO", "PEP"), "roe")`.
+companies work too: `secFinancials(c("KO", "PEP"), "roe")`. With `last_12_months = TRUE`, a last row
+covers the twelve months to the latest quarterly report.
 
 For everything a company has reported:
 

@@ -69,6 +69,16 @@ Ratios are fractions: a gross margin of 0.488 is 48.8%. `NA` means that the comp
 figure in a way the function recognizes, not that it is zero. Filings contain mistakes, too: the
 figures are the SEC's, and you get a warning about some that look wrong.
 
+For figures newer than the last annual report, add a row for the last twelve months. Its `year` is `NA`:
+
+```{r}
+secFinancials("MSFT", c("eps", "dividends_per_share"), years = 2, last_12_months = TRUE)
+#>    year end          eps dividends_per_share
+#> 1  2025 2025-06-30  13.6                3.32
+#> 2  2026 2026-06-30  18.0                3.64
+#> 3    NA 2026-09-30  19.2                3.71
+```
+
 The rest of this guide is for when you want other figures, or to see exactly what was reported.
 
 ## Everything a company has reported
