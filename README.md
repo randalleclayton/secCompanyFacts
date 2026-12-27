@@ -77,3 +77,7 @@ is sent for 10 minutes.
 |---|---|
 | `secCompanyFacts.wait` | `5` (seconds between requests; at least 0.1) |
 | `secCompanyFacts.cache_dir` | `tools::R_user_dir("secCompanyFacts", "cache")` |
+
+## License
+
+MIT: free to use, change and share, with credit. See [LICENSE.md](LICENSE.md).

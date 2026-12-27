@@ -7,7 +7,7 @@ Description: Downloads every tagged figure a company has reported to the US
     service, and returns them as one data frame. Look a company up by ticker
     symbol or by its SEC number (CIK). Requests are spaced out and responses
     are saved on disk, in keeping with the SEC's fair access rules.
-License: file LICENSE
+License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports:
