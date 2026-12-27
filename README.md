@@ -1,11 +1,26 @@
 # secCompanyFacts
 
-Every tagged figure a company has reported to the SEC, as one data frame. The data comes
-from the SEC's free `companyfacts` service and goes back to about 2009.
+Company figures from the SEC's free `companyfacts` service, which goes back to about 2009: a
+simple table of the main ones, or every tagged figure a company has reported.
 
 ```r
 library(secCompanyFacts)
 
+secFinancials("AAPL", c("eps", "dividends_per_share"))
+#>     year   eps dividends_per_share
+#>  1  2017  2.30               0.6
+#>  2  2018  2.98               0.68
+#>  ...
+#> 10  2026  8.98               1.06
+```
+
+That is the last ten fiscal years, adjusted for stock splits. `secMetrics()` lists the figures you
+can ask for, such as `revenue`, `gross_margin`, `ebitda`, `roe` and `debt_to_equity`. Several
+companies work too: `secFinancials(c("KO", "PEP"), "roe")`.
+
+For everything a company has reported:
+
+```r
 apple <- secCompanyFacts("AAPL")
 apple <- secCompanyFacts(CIK = 320193)   # the same
 ```
@@ -108,9 +123,10 @@ secDownload("https://data.sec.gov/submissions/CIK0000320193.json", "apple_filing
   `fy` 2025. Use `start` and `end`.
 - **Companies change tags over time.** Revenue, for one, is often under two or three; `first` and
   `last` in `secFindTag()` show when each was used.
-- **Filings contain mistakes.** Some companies file millions as billions, say. They stand out in
+- **Filings contain mistakes.** Some companies file millions as billions, say. You get the
+  SEC's figures as filed; `secFinancials()` warns about some that look wrong. Others stand out in
   `secFrame()`, where the largest figures come first, so check any that surprise you.
-- **Per-share figures aren't adjusted for later splits.** With `secAnnual()`, the last two or
+- **Only `secFinancials()` adjusts for stock splits.** With `secAnnual()`, the last two or
   three years before a split are usually restated and earlier ones aren't, so the series can jump.
 - **Not included:** figures by segment, product or share class, a company's own custom tags,
   and companies that don't tag their filings.

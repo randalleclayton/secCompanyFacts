@@ -5,9 +5,10 @@ Authors@R: person("Randy", "Clayton", email = "randyclayto@gmail.com", role = c(
 Description: Downloads every tagged figure a company has reported to the US
     Securities and Exchange Commission (SEC), from its free 'companyfacts'
     service, and returns them as one data frame. Look a company up by ticker
-    symbol or by its SEC number, the Central Index Key (CIK). Functions pick out
-    one figure for each fiscal year, each quarter or the last twelve months,
-    search for tags, and compare all companies on one figure. Requests are
+    symbol or by its SEC number, the Central Index Key (CIK). Get the main
+    figures and ratios by year in a simple table, adjusted for stock splits, or
+    pick out any figure for each fiscal year, each quarter or the last twelve
+    months, search for tags, and compare all companies on one figure. Requests are
     spaced out and responses are saved on disk, in keeping with the SEC's fair
     access rules. The service is described at
     <https://www.sec.gov/search-filings/edgar-application-programming-interfaces>.

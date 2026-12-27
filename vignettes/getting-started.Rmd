@@ -32,11 +32,48 @@ SEC_USER_AGENT="Your Name you@example.com"
 
 There is no account or key, and it costs nothing.
 
-## Your first company
+## A simple table
+
+If you want the main figures by year, `secFinancials()` is all you need:
 
 ```{r}
 library(secCompanyFacts)
 
+secFinancials("AAPL", c("eps", "dividends_per_share"))
+#> Apple Inc.: earlier years are adjusted for a 4-for-1 stock split.
+#>     year   eps dividends_per_share
+#>  1  2017  2.30               0.6
+#>  2  2018  2.98               0.68
+#>  3  2019  2.97               0.75
+#>  4  2020  3.28               0.795
+#>  5  2021  5.61               0.85
+#>  6  2022  6.11               0.9
+#>  7  2023  6.13               0.94
+#>  8  2024  6.08               0.98
+#>  9  2025  7.46               1.02
+#> 10  2026  8.98               1.06
+```
+
+It also works out ratios, such as those shown with a stock quote. `secMetrics()` lists everything you
+can ask for:
+
+```{r}
+secFinancials("AAPL", c("revenue", "gross_margin", "roe", "debt_to_equity"), years = 3)
+#>    year      revenue gross_margin   roe debt_to_equity
+#> 1  2024 391035000000        0.462  1.57          1.87
+#> 2  2025 416161000000        0.469  1.71          1.34
+#> 3  2026 478834000000        0.488  1.42          0.715
+```
+
+Ratios are fractions: a gross margin of 0.488 is 48.8%. `NA` means that the company didn't report the
+figure in a way the function recognizes, not that it is zero. Filings contain mistakes, too: the
+figures are the SEC's, and you get a warning about some that look wrong.
+
+The rest of this guide is for when you want other figures, or to see exactly what was reported.
+
+## Everything a company has reported
+
+```{r}
 apple <- secCompanyFacts("AAPL")
 dim(apple)
 #> [1] 25604    16
@@ -247,7 +284,7 @@ paste0("https://www.sec.gov/Archives/edgar/data/", as.integer(x$cik), "/",
 
 - **Fiscal years differ.** Apple's 2026 ended in September and Microsoft's in June. Compare `end`
   dates before you compare companies.
-- **Stock splits make per-share figures jump.** A 10-K restates only the last few years. Apple's
+- **Stock splits make per-share figures jump**, except in `secFinancials()`. A 10-K restates only the last few years. Apple's
   diluted earnings per share go from 27.68 for 2011 to 6.31 for 2012 because of a 7-for-1 split in
   2014, not a fall in profit.
 - **`fy` is not the year of the figure.** It is the fiscal year of the *filing*. Go by `start` and

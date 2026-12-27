@@ -56,7 +56,7 @@ Check `end` for gaps before adding up four rows.
 
 Per-share figures and share counts are as last reported. An annual report
 restates only the last two or three years after a split, so earlier years are
-on the old basis and the series can jump.
+on the old basis and the series can jump. [secFinancials()] adjusts for splits.
 }
 
 \examples{

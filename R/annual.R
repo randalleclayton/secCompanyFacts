@@ -18,7 +18,7 @@
 #' @section Stock splits:
 #' Per-share figures and share counts are as last reported. An annual report
 #' restates only the last two or three years after a split, so earlier years are
-#' on the old basis and the series can jump.
+#' on the old basis and the series can jump. [secFinancials()] adjusts for splits.
 #'
 #' @param facts Output of [secCompanyFacts()]. Several companies' facts can be
 #'   stacked; each is handled separately.
