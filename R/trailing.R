@@ -110,8 +110,8 @@ trailing_row <- function(x, end, year_end) {
     return(trailing_columns(row))
   }
 
-  # Any form will do: a quarterly report sometimes restates the whole last year
-  year <- latest(x$days >= 350 & near(x$end, year_end))
+  # Annual reports only: quarterly ones sometimes date a quarter as a whole year
+  year <- latest(x$form %in% annual_forms & x$days >= 350 & near(x$end, year_end))
   if (near(year_end, end) %in% TRUE) {
     if (!found(year)) return(NULL)
     year$end <- end

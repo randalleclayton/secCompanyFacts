@@ -52,10 +52,11 @@ test_that("the same part of last year is on the annual report's basis", {
              p("2024-01-01", "2024-09-30", 6, "2024-11-01"))
   expect_warning(a <- secTrailing(x, "NetIncomeLoss"), "mixes old and new ones: Company 1")
   expect_equal(a$ytd_before, 6)
-  # Once a quarterly report restates the whole year too, both are the new ones.
-  x <- rbind(x, p("2024-01-01", "2024-12-31", 90, "2025-11-01"))
-  a <- secTrailing(x, "NetIncomeLoss")
-  expect_equal(c(a$year, a$ytd_before, a$value), c(90, 60, 39))
+})
+
+test_that("a quarter that a quarterly report dates as a year is ignored", {
+  x <- rbind(to_date(), p("2024-01-01", "2024-12-31", 2, "2025-05-01"))
+  expect_equal(secTrailing(x, "NetIncomeLoss")$value, 13)
 })
 
 test_that("years of 52 and 53 weeks work", {
