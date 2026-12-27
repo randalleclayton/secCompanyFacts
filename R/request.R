@@ -74,14 +74,44 @@ sec_download <- function(url, not_found = NULL) {
   httr2::resp_body_raw(resp)
 }
 
-# JSON from the SEC, or from the saved copy while it is fresh. If a download
-# fails and there is an older copy, that is used, with a warning.
-sec_json <- function(url, file, max_age_days, not_found = NULL) {
-  read <- function(f) jsonlite::fromJSON(f, simplifyVector = TRUE)
+#' Download any file from the SEC
+#'
+#' For SEC data the other functions don't cover, such as a company's list of
+#' filings or a filing itself. It follows the same manners as the rest of the
+#' package: it says who you are, waits between requests, stops for 10 minutes if
+#' the SEC refuses one, and doesn't download again what is already saved.
+#'
+#' If a download fails and there is an older copy, that is kept, with a warning
+#' of class `"sec_saved_copy"`. A refusal by the SEC has class `"sec_refused"` as
+#' well, whether it ends as that warning or as an error.
+#'
+#' @param url An address at sec.gov.
+#' @param file Where to save it. Folders are created as needed. A file ending in
+#'   `.json` is saved only if it is valid JSON.
+#' @inheritParams secCompanyFacts
+#' @return The path of the file, invisibly.
+#' @examples
+#' \dontrun{
+#' # Apple's list of filings
+#' f <- secDownload("https://data.sec.gov/submissions/CIK0000320193.json",
+#'                  "apple_filings.json")
+#' filings <- jsonlite::fromJSON(f)
+#' }
+#' @export
+secDownload <- function(url, file, max_age_days = 1) {
+  if (!grepl("^https://([a-z]+\\.)?sec\\.gov/", url)) {
+    stop("`url` must be an https address at sec.gov.", call. = FALSE)
+  }
+  save_file(url, file, max_age_days)
+  invisible(file)
+}
+
+# Download `url` to `file`, unless the saved copy is fresh.
+save_file <- function(url, file, max_age_days, not_found = NULL) {
   saved <- file.exists(file)
   if (saved) {
     age <- as.numeric(difftime(Sys.time(), file.mtime(file), units = "days"))
-    if (max_age_days > 0 && age <= max_age_days) return(read(file))
+    if (max_age_days > 0 && age <= max_age_days) return()
   }
   tryCatch({
     body <- sec_download(url, not_found)
@@ -90,15 +120,25 @@ sec_json <- function(url, file, max_age_days, not_found = NULL) {
     part <- paste0(file, ".part")
     on.exit(unlink(part), add = TRUE)
     writeBin(body, part)
-    parsed <- tryCatch(read(part), error = function(e) {
-      stop("The SEC's reply wasn't valid JSON: ", url, call. = FALSE)
-    })
+    if (grepl("\\.json$", file)) {
+      tryCatch(read_json(part), error = function(e) {
+        stop("The SEC's reply wasn't valid JSON: ", url, call. = FALSE)
+      })
+    }
     file.rename(part, file)
-    parsed
   }, error = function(e) {
     if (!saved) stop(e)
-    warning("Using the copy saved ", format(file.mtime(file), "%Y-%m-%d"), ": ",
-            conditionMessage(e), call. = FALSE)
-    read(file)
+    warning(structure(
+      class = c(intersect(class(e), "sec_refused"), "sec_saved_copy", "warning", "condition"),
+      list(message = paste0("Using the copy saved ", format(file.mtime(file), "%Y-%m-%d"),
+                            ": ", conditionMessage(e)), call = NULL)))
   })
+}
+
+read_json <- function(file) jsonlite::fromJSON(file, simplifyVector = TRUE)
+
+# JSON from the SEC, or from the saved copy while it is fresh.
+sec_json <- function(url, file, max_age_days, not_found = NULL) {
+  save_file(url, file, max_age_days, not_found)
+  read_json(file)
 }

@@ -15,7 +15,8 @@
 #'
 #' A quarter is 75 to 120 days, which allows for companies with quarters of 12
 #' and 16 weeks. A balance, such as total assets, must fall on the last day of
-#' a quarter.
+#' a quarter. As in [secAnnual()], `end` is the date the company uses most, so
+#' that different figures can be joined by `cik` and `end`.
 #'
 #' @section Figures that can't be derived:
 #' Per-share figures, averages and ratios can't be subtracted, so their fourth
@@ -49,6 +50,7 @@ secQuarterly <- function(facts, tag, unit = NULL) {
   x <- facts[facts$form %in% c(quarterly_forms, annual_forms), needed]
   days <- as.numeric(x$end - x$start)
   is_period <- !is.na(days) & days >= 75 & days <= 380
+  periods <- x[is_period, ]
   x <- x[x$tag %in% tag &
            (is_period | (is.na(x$start) & on_period_end(x, is_period))), ]
   x <- choose_unit(x, unit)
@@ -71,6 +73,7 @@ secQuarterly <- function(facts, tag, unit = NULL) {
   best <- order(quarter, match(x$tag, tag), x$derived, -as.numeric(x$filed), off,
                 x$accn, method = "radix")
   x <- x[best[!duplicated(quarter[best])], ]
+  x$end <- usual_end(x, periods)
   warn_overlap(x, 75, "a quarter")
   x[c("cik", "entity", "start", "end", "value", "unit", "tag", "derived", "form",
       "filed", "accn")]

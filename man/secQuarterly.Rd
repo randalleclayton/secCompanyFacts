@@ -41,7 +41,8 @@ basis. After a revision, four quarters may not add up to the year in
 
 A quarter is 75 to 120 days, which allows for companies with quarters of 12
 and 16 weeks. A balance, such as total assets, must fall on the last day of
-a quarter.
+a quarter. As in [secAnnual()], `end` is the date the company uses most, so
+that different figures can be joined by `cik` and `end`.
 }
 \section{Figures that can't be derived}{
 

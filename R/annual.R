@@ -11,6 +11,10 @@
 #' total assets, must fall on the last day of a fiscal year. If a company changed
 #' its year end, years can overlap; you get a warning with the dates.
 #'
+#' Filings can date the same year end a few days apart. `end` is the date the
+#' company uses most, whatever the tag, so that different figures can be joined
+#' by `cik` and `end`.
+#'
 #' @section Stock splits:
 #' Per-share figures and share counts are as last reported. An annual report
 #' restates only the last two or three years after a split, so earlier years are
@@ -57,6 +61,7 @@ secAnnual <- function(facts, tag, unit = NULL) {
   best <- order(year, match(x$tag, tag), -as.numeric(x$filed), x$accn,
                 method = "radix")
   x <- x[best[!duplicated(year[best])], ]
+  x$end <- usual_end(x, annual[full_year, ])
   warn_overlap(x, 340, "a year")
   x[c("cik", "entity", "end", "value", "unit", "tag", "form", "filed", "accn")]
 }
@@ -81,6 +86,23 @@ same_day_groups <- function(cik, day) {
   group <- integer(length(o))
   group[o] <- cumsum(!duplicated(cik[o]) | gap > 15)
   group
+}
+
+# The day a company uses most for each period end, out of those close to it. The
+# same day then stands for a period whatever the tag. `periods` holds all of the
+# company's figures that cover a period.
+usual_end <- function(x, periods) {
+  days <- split(as.numeric(periods$end), periods$cik)
+  days <- lapply(days, function(d) {
+    n <- table(d)
+    list(day = as.numeric(names(n)), n = as.integer(n))
+  })
+  as.Date(vapply(seq_len(nrow(x)), function(i) {
+    end <- as.numeric(x$end[i])
+    d <- days[[x$cik[i]]]
+    near <- which(abs(d$day - end) <= 15)
+    if (length(near)) d$day[near[which.max(d$n[near])]] else end
+  }, numeric(1)))
 }
 
 # After a change of year end, a company may report periods to both dates.

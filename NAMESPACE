@@ -3,6 +3,7 @@
 export(secAnnual)
 export(secCIK)
 export(secCompanyFacts)
+export(secDownload)
 export(secFindTag)
 export(secFrame)
 export(secQuarterly)

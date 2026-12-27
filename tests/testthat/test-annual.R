@@ -72,3 +72,17 @@ test_that("unhelpful input is explained", {
   quarter <- fact("2024-03-31", 1, "2024-05-01", form = "10-Q")
   expect_equal(nrow(secAnnual(quarter, "NetIncomeLoss")), 0)
 })
+
+test_that("different figures for a year have the same date", {
+  # Income is dated 1 January in its latest filing; most figures say 31 December.
+  x <- rbind(
+    fact("2015-12-31", 5, "2016-02-01"),
+    fact("2016-01-01", 6, "2017-02-01"),
+    fact("2015-12-31", 50, "2016-02-01", "Revenues"),
+    fact("2015-12-31", 90, "2016-02-01", "Assets", NA)
+  )
+  income <- secAnnual(x, "NetIncomeLoss")
+  expect_equal(income$value, 6)
+  expect_equal(income$end, as.Date("2015-12-31"))
+  expect_equal(secAnnual(x, "Assets")$end, income$end)
+})

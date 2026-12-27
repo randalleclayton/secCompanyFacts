@@ -78,6 +78,12 @@ secFrame("NetIncomeLoss", 2025) |>
   inner_join(distinct(secTickers(), cik, .keep_all = TRUE), by = "cik")
 ```
 
+Anything else from the SEC, with the same care about requests:
+
+```r
+secDownload("https://data.sec.gov/submissions/CIK0000320193.json", "apple_filings.json")
+```
+
 ## Things to know
 
 - **`fy` and `fp` describe the filing, not the figure.** A 2025 10-K gives 2024's figures

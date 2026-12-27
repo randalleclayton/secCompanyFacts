@@ -34,6 +34,10 @@ for a period, such as net income, must cover about a year (350 to 380 days),
 so a short year after a change of year end is left out. A balance, such as
 total assets, must fall on the last day of a fiscal year. If a company changed
 its year end, years can overlap; you get a warning with the dates.
+
+Filings can date the same year end a few days apart. `end` is the date the
+company uses most, whatever the tag, so that different figures can be joined
+by `cik` and `end`.
 }
 \section{Stock splits}{
 
