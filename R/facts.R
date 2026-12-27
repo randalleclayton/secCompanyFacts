@@ -94,7 +94,12 @@ flatten_facts <- function(facts, cik) {
       if (is.null(d[[name]])) rep(NA, nrow(d)) else d[[name]]
     })))
   }
-  day <- function(x) as.Date(as.character(x), format = "%Y-%m-%d")
+  # Each date appears many times, so convert it once.
+  day <- function(x) {
+    x <- as.character(x)
+    days <- unique(x)
+    as.Date(days, format = "%Y-%m-%d")[match(x, days)]
+  }
 
   tibble::tibble(
     cik = rep(cik, sum(n)),

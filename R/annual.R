@@ -124,9 +124,11 @@ annual_forms <- c("10-K", "10-K/A", "20-F", "20-F/A", "40-F", "40-F/A")
 # end is a day on which figures for a period end, or the day before they start,
 # which covers the oldest balance sheet. `is_period` marks those figures.
 on_period_end <- function(x, is_period) {
-  key <- function(cik, day) paste(cik, as.numeric(day))
-  y <- unique(x[is_period, c("cik", "start", "end")])
-  key(x$cik, x$end) %in% c(key(y$cik, y$end), key(y$cik, y$start - 1))
+  # One number per company and day; much faster than comparing rows as text.
+  day_key <- match(x$cik, unique(x$cik)) * 1e6
+  end <- day_key + as.numeric(x$end)
+  before_start <- day_key + as.numeric(x$start) - 1
+  end %in% c(end[is_period], before_start[is_period])
 }
 
 unknown_tag <- function(tag, known) {
