@@ -17,7 +17,13 @@ Also: `secTickers()` lists the SEC's symbols, and `secCIK("AAPL")` looks one up.
 
 ## Set up
 
-1. Install it: `remotes::install_github("randalleclayton/secCompanyFacts")`
+1. Install it, with its guide (building the guide needs the knitr and rmarkdown packages):
+
+   ```r
+   install.packages(c("remotes", "knitr", "rmarkdown"))
+   remotes::install_github("randalleclayton/secCompanyFacts", build_vignettes = TRUE)
+   ```
+
 2. The SEC asks who is downloading. Add this line to `~/.Renviron`, then restart R:
 
    ```
