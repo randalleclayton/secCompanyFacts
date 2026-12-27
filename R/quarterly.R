@@ -42,10 +42,7 @@ secQuarterly <- function(facts, tag, unit = NULL) {
   needed <- c("cik", "entity", "tag", "unit", "start", "end", "value", "form",
               "filed", "accn")
   check_facts(facts, needed)
-  if (!is.character(tag) || !length(tag) || anyNA(tag)) {
-    stop("`tag` must be one or more tag names, as text.", call. = FALSE)
-  }
-  if (!any(facts$tag %in% tag)) stop(unknown_tag(tag, facts$tag), call. = FALSE)
+  check_tag(tag, facts$tag)
 
   x <- facts[facts$form %in% c(quarterly_forms, annual_forms), needed]
   days <- as.numeric(x$end - x$start)
@@ -53,7 +50,7 @@ secQuarterly <- function(facts, tag, unit = NULL) {
   periods <- x[is_period, ]
   x <- x[x$tag %in% tag &
            (is_period | (is.na(x$start) & on_period_end(x, is_period))), ]
-  x <- choose_unit(x, unit)
+  x <- choose_unit(one_kind(x), unit)
 
   days <- as.numeric(x$end - x$start)
   reported <- x[is.na(days) | days <= 120, ]

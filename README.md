@@ -58,6 +58,15 @@ secQuarterly(apple, "NetIncomeLoss")
 secQuarterly(apple, "NetCashProvidedByUsedInOperatingActivities")
 ```
 
+The twelve months to the latest report, without waiting for the next annual one:
+
+```r
+secTrailing(apple, "NetIncomeLoss")
+```
+
+This is the last fiscal year, plus this year to date, less the same part of last year. The three
+parts are in `year`, `ytd` and `ytd_before`.
+
 Several companies:
 
 ```r

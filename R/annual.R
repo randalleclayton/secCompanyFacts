@@ -42,10 +42,7 @@ secAnnual <- function(facts, tag, unit = NULL) {
   needed <- c("cik", "entity", "tag", "unit", "start", "end", "value", "form",
               "filed", "accn")
   check_facts(facts, needed)
-  if (!is.character(tag) || !length(tag) || anyNA(tag)) {
-    stop("`tag` must be one or more tag names, as text.", call. = FALSE)
-  }
-  if (!any(facts$tag %in% tag)) stop(unknown_tag(tag, facts$tag), call. = FALSE)
+  check_tag(tag, facts$tag)
 
   annual <- facts[facts$form %in% annual_forms, needed]
   days <- as.numeric(annual$end - annual$start)
@@ -53,7 +50,7 @@ secAnnual <- function(facts, tag, unit = NULL) {
   x <- annual[annual$tag %in% tag &
                 (full_year | (is.na(annual$start) & on_period_end(annual, full_year))), ]
 
-  x <- choose_unit(x, unit)
+  x <- choose_unit(one_kind(x), unit)
 
   year <- same_day_groups(x$cik, x$end)
 
@@ -64,6 +61,14 @@ secAnnual <- function(facts, tag, unit = NULL) {
   x$end <- usual_end(x, annual[full_year, ])
   warn_overlap(x, 340, "a year")
   x[c("cik", "entity", "end", "value", "unit", "tag", "form", "filed", "accn")]
+}
+
+# A tag is for periods or for balances, never both, but filings contain the odd
+# cash flow dated as a balance. Keep the kind that most of a tag's figures are.
+one_kind <- function(x) {
+  balance <- is.na(x$start)
+  share <- tapply(balance, x$tag, mean)
+  x[balance == (share[x$tag] > 0.5), ]
 }
 
 # Keep one unit; with several to choose from, the user has to say which.
@@ -129,6 +134,13 @@ on_period_end <- function(x, is_period) {
   end <- day_key + as.numeric(x$end)
   before_start <- day_key + as.numeric(x$start) - 1
   end %in% c(end[is_period], before_start[is_period])
+}
+
+check_tag <- function(tag, known) {
+  if (!is.character(tag) || !length(tag) || anyNA(tag)) {
+    stop("`tag` must be one or more tag names, as text.", call. = FALSE)
+  }
+  if (!any(known %in% tag)) stop(unknown_tag(tag, known), call. = FALSE)
 }
 
 unknown_tag <- function(tag, known) {

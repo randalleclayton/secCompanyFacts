@@ -68,6 +68,12 @@ test_that("balances count only on the last day of a quarter", {
   expect_equal(a$derived, c(FALSE, FALSE))
 })
 
+test_that("a flow wrongly dated as a balance is ignored", {
+  x <- rbind(year(), fact("2024-06-30", 99, "2024-08-01", start = NA, form = "10-Q"))
+  expect_equal(secQuarterly(x, "NetIncomeLoss")$value, 1:4)
+  expect_equal(secAnnual(x, "NetIncomeLoss")$value, 10)
+})
+
 test_that("quarters are kept apart by company, and may be empty", {
   a <- secQuarterly(rbind(year(), year(cik = "0000000002")), "NetIncomeLoss")
   expect_equal(a$value, c(1:4, 1:4))
