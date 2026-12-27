@@ -33,21 +33,25 @@ library(dplyr)
 apple |> distinct(tag, label) |> filter(grepl("repurchase", label, ignore.case = TRUE))
 ```
 
-Yearly net income. Each filing repeats earlier years, so keep the latest filing for each:
+One figure per fiscal year. Each filing repeats earlier years; `secAnnual()` drops the
+quarters and keeps the latest filing for each year:
 
 ```r
-apple |>
-  filter(tag == "NetIncomeLoss", unit == "USD", form %in% c("10-K", "10-K/A"),
-         between(as.numeric(end - start), 350, 380)) |>
-  slice_max(filed, by = end, with_ties = FALSE) |>
-  arrange(end) |>
-  select(end, value)
+secAnnual(apple, "NetIncomeLoss")
+```
+
+If the company has changed tags, give several, in order of preference:
+
+```r
+secAnnual(apple, c("RevenueFromContractWithCustomerExcludingAssessedTax",
+                   "Revenues", "SalesRevenueNet"))
 ```
 
 Several companies:
 
 ```r
-bind_rows(lapply(c("AAPL", "MSFT"), secCompanyFacts))
+both <- bind_rows(lapply(c("AAPL", "MSFT"), secCompanyFacts))
+secAnnual(both, "NetIncomeLoss")
 ```
 
 ## Things to know
@@ -55,7 +59,8 @@ bind_rows(lapply(c("AAPL", "MSFT"), secCompanyFacts))
 - **`fy` and `fp` describe the filing, not the figure.** A 2025 10-K gives 2024's figures
   `fy` 2025. Use `start` and `end`.
 - **Companies change tags over time.** Revenue, for one, is often under two or three.
-- **Per-share figures aren't adjusted for later splits.**
+- **Per-share figures aren't adjusted for later splits.** With `secAnnual()`, the last two or
+  three years before a split are usually restated and earlier ones aren't, so the series can jump.
 - **Not included:** figures by segment, product or share class, a company's own custom tags,
   and companies that don't tag their filings.
 
