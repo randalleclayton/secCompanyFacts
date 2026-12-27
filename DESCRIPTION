@@ -1,0 +1,21 @@
+Package: secCompanyFacts
+Title: Company Financial Data from the SEC's 'companyfacts' Service
+Version: 0.1.0
+Authors@R: person("Randy", "Clayton", email = "randyclayto@gmail.com", role = c("aut", "cre"))
+Description: Downloads every tagged figure a company has reported to the US
+    Securities and Exchange Commission (SEC), from its free 'companyfacts'
+    service, and returns them as one data frame. Look a company up by ticker
+    symbol or by its SEC number (CIK). Requests are spaced out and responses
+    are saved on disk, in keeping with the SEC's fair access rules.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports:
+    httr2,
+    jsonlite,
+    tibble
+Suggests:
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
