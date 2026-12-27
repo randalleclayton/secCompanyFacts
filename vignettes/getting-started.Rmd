@@ -1,0 +1,266 @@
+---
+title: "Getting started with SEC company data"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with SEC company data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# The examples download data from the SEC, so they are shown, not run.
+knitr::opts_chunk$set(eval = FALSE, comment = "#>")
+```
+
+Companies listed in the United States file reports with the Securities and Exchange Commission
+(SEC): a **10-K** once a year and a **10-Q** after each of the other three quarters. Every number in
+the financial statements carries a machine-readable **tag**, such as `NetIncomeLoss`. The SEC
+collects these numbers for each company, back to about 2009, and gives them away. This package
+brings them into R.
+
+You need to know some R, but nothing about the SEC or accounting data. The outputs below were made
+in December 2026.
+
+## Before you start
+
+The SEC asks everyone who downloads its data to say who they are. Add a line with your own name and
+email address to the file `~/.Renviron`, then restart R:
+
+```
+SEC_USER_AGENT="Your Name you@example.com"
+```
+
+There is no account or key, and it costs nothing.
+
+## Your first company
+
+```{r}
+library(secCompanyFacts)
+
+apple <- secCompanyFacts("AAPL")
+dim(apple)
+#> [1] 25604    16
+```
+
+That is every number Apple has tagged. Each filing repeats earlier periods for comparison, so the
+same figure appears several times. Apple's profit for its 2024 fiscal year is there three times, once
+for each 10-K that shows it:
+
+```{r}
+subset(apple, tag == "NetIncomeLoss" & end == as.Date("2024-09-28") & form == "10-K",
+       c(start, end, value, form, filed))
+#>   start      end              value form  filed
+#> 1 2023-10-01 2024-09-28 93736000000 10-K  2024-11-01
+#> 2 2023-10-01 2024-09-28 93736000000 10-K  2025-10-31
+#> 3 2023-10-01 2024-09-28 93736000000 10-K  2026-11-03
+```
+
+You will rarely want the raw table. The next three functions pick out one figure per period.
+
+## Years, quarters and the last twelve months
+
+**`secAnnual()`** gives one figure per fiscal year. If a later filing revised a year, you get the
+revised figure.
+
+```{r}
+secAnnual(apple, "NetIncomeLoss")
+#>   end               value unit  form  filed
+#>   ...
+#>   2024-09-28  93736000000 USD   10-K  2026-11-03
+#>   2025-09-27 112010000000 USD   10-K  2026-11-03
+#>   2026-09-26 132175000000 USD   10-K  2026-11-03
+```
+
+Values are in dollars, not thousands or millions: this is $132 billion.
+
+**`secQuarterly()`** gives one figure per quarter. Companies don't report their fourth quarter by
+itself, so it is worked out as the year less the first nine months, and marked `derived`.
+
+```{r}
+secQuarterly(apple, "NetIncomeLoss")
+#>   start      end              value derived form
+#>   ...
+#>   2025-12-28 2026-03-28 29578000000 FALSE   10-Q
+#>   2026-03-29 2026-06-27 29789000000 FALSE   10-Q
+#>   2026-06-28 2026-09-26 30711000000 TRUE    10-K
+```
+
+**`secTrailing()`** gives the twelve months to the latest report. Microsoft's fiscal year ends in
+June, and it has since reported a quarter more:
+
+```{r}
+microsoft <- secCompanyFacts("MSFT")
+secTrailing(microsoft, "NetIncomeLoss")
+#>   start      end               value         year         ytd  ytd_before form
+#>   2025-10-01 2026-09-30 142631000000 133749000000 36629000000 27747000000 10-Q
+```
+
+That is the last fiscal year, plus this year to date, less the same months of last year:
+133.7 + 36.6 − 27.7 = 142.6 billion.
+
+## Finding the right tag
+
+Tags are the hard part. There are thousands, and companies choose their own. Search for words you
+would expect in the name or the definition:
+
+```{r}
+secFindTag(apple, "repurchase")
+#>   tag                                         filings first      last
+#> 1 PaymentsForRepurchaseOfCommonStock               57 2011-09-24 2026-09-26
+#> 2 StockRepurchasedAndRetiredDuringPeriodValue      41 2013-06-29 2026-09-26
+#>   ...
+```
+
+- **`filings`** is how many filings use the tag. The main tags are in nearly all of them.
+- **`last`** shows whether the company still uses it. A date long ago means it has moved to
+  another tag.
+- **`description`** gives the full definition, which is worth reading when two tags look alike.
+
+### When a company changes tags
+
+Apple's revenue is under three tags, one after another. Give them all, in order of preference. For
+each year, the first one with a figure is used:
+
+```{r}
+revenue <- c("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues",
+             "SalesRevenueNet")
+secAnnual(apple, revenue)
+#>   end               value tag
+#>   ...
+#>   2015-09-26 233715000000 SalesRevenueNet
+#>   2016-09-24 215639000000 Revenues
+#>   2017-09-30 229234000000 RevenueFromContractWithCustomerExcludingAssessedTax
+#>   ...
+```
+
+With only the first tag, you would lose every year before 2017, and nothing would tell you.
+
+## Common figures and their tags
+
+The percentages show how many of about 3,700 companies listed in the United States had the tag in
+their latest 10-K, as of December 2026. Some figures don't apply to every company: banks have no
+inventory, and many companies pay no dividend.
+
+### Income statement
+
+| Figure | Tags to try, in order | Companies |
+|:--|:--|--:|
+| Revenue | `RevenueFromContractWithCustomerExcludingAssessedTax` | 57% |
+| | `Revenues` | 34% |
+| | `RevenueFromContractWithCustomerIncludingAssessedTax` | 11% |
+| | `SalesRevenueNet` (until about 2018) | 0% |
+| Cost of revenue | `CostOfGoodsAndServicesSold` | 34% |
+| | `CostOfRevenue` | 20% |
+| Gross profit | `GrossProfit` | 41% |
+| Research and development | `ResearchAndDevelopmentExpense` | 45% |
+| Operating profit | `OperatingIncomeLoss` | 80% |
+| Interest expense | `InterestExpenseNonoperating` | 38% |
+| | `InterestExpense` | 17% |
+| | `InterestExpenseDebt` | 11% |
+| Income tax | `IncomeTaxExpenseBenefit` | 92% |
+| Net income | `NetIncomeLoss` | 95% |
+| | `ProfitLoss` (includes other owners' share of subsidiaries) | 52% |
+| Earnings per share, diluted | `EarningsPerShareDiluted` | 93% |
+| Average shares, diluted | `WeightedAverageNumberOfDilutedSharesOutstanding` | 93% |
+
+### Balance sheet
+
+| Figure | Tags to try, in order | Companies |
+|:--|:--|--:|
+| Cash | `CashAndCashEquivalentsAtCarryingValue` | 86% |
+| | `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents` (includes restricted cash) | 81% |
+| Money owed by customers | `AccountsReceivableNetCurrent` | 57% |
+| Inventory | `InventoryNet` | 47% |
+| Total assets | `Assets` | 100% |
+| Long-term debt | `LongTermDebtNoncurrent` (leaves out the part due within a year) | 36% |
+| | `LongTermDebt` (usually includes it) | 41% |
+| Total liabilities | `Liabilities` | 87% |
+| Shareholders' equity | `StockholdersEquity` | 94% |
+| | `StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest` (includes other owners' share of subsidiaries) | 38% |
+
+### Cash flow
+
+| Figure | Tags to try, in order | Companies |
+|:--|:--|--:|
+| Cash from operations | `NetCashProvidedByUsedInOperatingActivities` | 98% |
+| Capital spending | `PaymentsToAcquirePropertyPlantAndEquipment` | 70% |
+| | `PaymentsToAcquireProductiveAssets` | 11% |
+| Depreciation and amortization | `DepreciationDepletionAndAmortization` | 57% |
+| | `DepreciationAndAmortization` | 31% |
+| | `Depreciation` (leaves out amortization) | 63% |
+| Pay in shares | `ShareBasedCompensation` | 87% |
+| Dividends paid | `PaymentsOfDividendsCommonStock` | 23% |
+| | `PaymentsOfDividends` | 17% |
+| Share buybacks | `PaymentsForRepurchaseOfCommonStock` | 49% |
+
+Companies that use international accounting standards have different tags, under the `ifrs-full`
+taxonomy: `Revenue` and `ProfitLoss`, for example.
+
+## Combining figures
+
+Join different figures by `cik` (the SEC's number for the company) and `end`. Net profit margin, for
+two companies:
+
+```{r}
+both <- rbind(apple, microsoft)
+x <- merge(secAnnual(both, revenue)[c("cik", "entity", "end", "value")],
+           secAnnual(both, "NetIncomeLoss")[c("cik", "end", "value")],
+           by = c("cik", "end"), suffixes = c("_revenue", "_income"))
+x$margin <- round(100 * x$value_income / x$value_revenue, 1)
+#>           entity        end margin
+#>       Apple Inc. 2025-09-27   26.9
+#>       Apple Inc. 2026-09-26   27.6
+#>   ...
+#>   MICROSOFT CORP 2025-06-30   36.1
+#>   MICROSOFT CORP 2026-06-30   40.3
+```
+
+## All companies at once
+
+`secFrame()` gets one figure for every company in a single request:
+
+```{r}
+secFrame("NetIncomeLoss", 2025)
+#>   entity                end                value
+#> 1 Medline Inc           2025-12-31 1157000000000
+#> 2 Alphabet Inc.         2025-12-31  132170000000
+#> 3 NVIDIA CORPORATION    2026-01-25  120067000000
+#>   ...
+```
+
+The first row is a mistake in a filing: the profit was $1.157 billion, and it was tagged as if it
+were a thousand times larger. That is why the next section matters.
+
+## Checking a figure
+
+These are the companies' own numbers, mistakes included, so look up any that surprise you. `accn` is
+the number of the filing a figure came from. This makes the address of that filing:
+
+```{r}
+x <- tail(secAnnual(apple, "NetIncomeLoss"), 1)
+paste0("https://www.sec.gov/Archives/edgar/data/", as.integer(x$cik), "/",
+       gsub("-", "", x$accn), "/")
+#> [1] "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/"
+```
+
+## Common surprises
+
+- **Fiscal years differ.** Apple's 2026 ended in September and Microsoft's in June. Compare `end`
+  dates before you compare companies.
+- **Stock splits make per-share figures jump.** A 10-K restates only the last few years. Apple's
+  diluted earnings per share go from 27.68 for 2011 to 6.31 for 2012 because of a 7-for-1 split in
+  2014, not a fall in profit.
+- **`fy` is not the year of the figure.** It is the fiscal year of the *filing*. Go by `start` and
+  `end`.
+- **A missing figure isn't zero.** The company may use another tag, or not report it separately.
+- **Tags that look alike may not be.** `Depreciation` leaves out amortization, and `ProfitLoss`
+  includes profit that belongs to other owners of subsidiaries.
+- **Not everything is here.** Figures by segment, product or share class aren't in this service, nor
+  are tags a company made up for itself.
+
+## Being a good guest
+
+The SEC limits how fast anyone may download. The package waits 5 seconds between requests and saves
+each file for a day, so asking for the same company again is instant. If the SEC refuses a
+request, nothing is sent for 10 minutes. For many companies, start with `secFrame()`: one request
+may be all you need.

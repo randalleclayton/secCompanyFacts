@@ -3,3 +3,5 @@
 ^\.Renviron$
 ^\.git$
 ^LICENSE\.md$
+^doc$
+^Meta$

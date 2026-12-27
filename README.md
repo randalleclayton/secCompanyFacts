@@ -24,6 +24,9 @@ Also: `secTickers()` lists the SEC's symbols, and `secCIK("AAPL")` looks one up.
    SEC_USER_AGENT="Your Name you@example.com"
    ```
 
+New to SEC data? Start with the guide, [Getting started with SEC company
+data](vignettes/getting-started.Rmd). It includes a table of common figures and their tags.
+
 ## Examples
 
 Find a tag by searching for words in its name and definition:
