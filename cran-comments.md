@@ -1,6 +1,7 @@
 ## Test environments
 
 * local macOS, current R release
+* win-builder (Windows Server 2022), R-devel
 
 ## R CMD check results
 
@@ -8,6 +9,7 @@
 
 ## Notes for the reviewer
 
+* "CIK" in DESCRIPTION is spelled correctly: it is the SEC's Central Index Key.
 * Examples and vignette code download data from the US Securities and Exchange Commission (SEC).
   The SEC requires a contact address from everyone who downloads, given in the environment variable
   SEC_USER_AGENT, so the examples run only in an interactive session where it is set.
