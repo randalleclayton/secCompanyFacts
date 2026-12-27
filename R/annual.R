@@ -18,8 +18,8 @@
 #'
 #' @param facts Output of [secCompanyFacts()]. Several companies' facts can be
 #'   stacked; each is handled separately.
-#' @param tag The tag, such as `"NetIncomeLoss"`. Companies change tags over
-#'   time, so you can give several, in order of preference: for each year, the
+#' @param tag The tag, such as `"NetIncomeLoss"`; [secFindTag()] helps you find
+#'   it. Companies change tags over time, so you can give several, in order of preference: for each year, the
 #'   first one with a figure is used.
 #' @param unit The unit, such as `"USD"`. Needed only when the annual figures
 #'   are in more than one.
@@ -37,9 +37,7 @@
 secAnnual <- function(facts, tag, unit = NULL) {
   needed <- c("cik", "entity", "tag", "unit", "start", "end", "value", "form",
               "filed", "accn")
-  if (!is.data.frame(facts) || !all(needed %in% names(facts))) {
-    stop("`facts` must be the output of secCompanyFacts().", call. = FALSE)
-  }
+  check_facts(facts, needed)
   if (!is.character(tag) || !length(tag) || anyNA(tag)) {
     stop("`tag` must be one or more tag names, as text.", call. = FALSE)
   }
@@ -106,5 +104,6 @@ unknown_tag <- function(tag, known) {
   near <- known[grepl(tolower(tag[1]), tolower(known), fixed = TRUE)]
   hint <- utils::head(c(same, setdiff(near, same)), 5)
   paste0("No figures tagged ", paste(tag, collapse = " or "), ".",
-         if (length(hint)) paste0(" Did you mean ", paste(hint, collapse = ", "), "?"))
+         if (length(hint)) paste0(" Did you mean ", paste(hint, collapse = ", "), "?"),
+         " Search with secFindTag().")
 }

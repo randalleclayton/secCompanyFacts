@@ -117,4 +117,10 @@ flatten_facts <- function(facts, cik) {
   )
 }
 
+check_facts <- function(facts, needed) {
+  if (!is.data.frame(facts) || !all(needed %in% names(facts))) {
+    stop("`facts` must be the output of secCompanyFacts().", call. = FALSE)
+  }
+}
+
 `%||%` <- function(x, y) if (is.null(x)) y else x

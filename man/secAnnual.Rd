@@ -10,8 +10,8 @@ secAnnual(facts, tag, unit = NULL)
 \item{facts}{Output of [secCompanyFacts()]. Several companies' facts can be
 stacked; each is handled separately.}
 
-\item{tag}{The tag, such as `"NetIncomeLoss"`. Companies change tags over
-time, so you can give several, in order of preference: for each year, the
+\item{tag}{The tag, such as `"NetIncomeLoss"`; [secFindTag()] helps you find
+it. Companies change tags over time, so you can give several, in order of preference: for each year, the
 first one with a figure is used.}
 
 \item{unit}{The unit, such as `"USD"`. Needed only when the annual figures

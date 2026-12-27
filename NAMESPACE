@@ -3,4 +3,5 @@
 export(secAnnual)
 export(secCIK)
 export(secCompanyFacts)
+export(secFindTag)
 export(secTickers)

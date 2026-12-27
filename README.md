@@ -26,12 +26,14 @@ Also: `secTickers()` lists the SEC's symbols, and `secCIK("AAPL")` looks one up.
 
 ## Examples
 
-Find a tag:
+Find a tag by searching for words in its name and definition:
 
 ```r
-library(dplyr)
-apple |> distinct(tag, label) |> filter(grepl("repurchase", label, ignore.case = TRUE))
+secFindTag(apple, "repurchase")
+secFindTag(apple, "earnings share diluted")
 ```
+
+`last` shows whether the company still uses it.
 
 One figure per fiscal year. Each filing repeats earlier years; `secAnnual()` drops the
 quarters and keeps the latest filing for each year:
@@ -58,7 +60,8 @@ secAnnual(both, "NetIncomeLoss")
 
 - **`fy` and `fp` describe the filing, not the figure.** A 2025 10-K gives 2024's figures
   `fy` 2025. Use `start` and `end`.
-- **Companies change tags over time.** Revenue, for one, is often under two or three.
+- **Companies change tags over time.** Revenue, for one, is often under two or three; `first` and
+  `last` in `secFindTag()` show when each was used.
 - **Per-share figures aren't adjusted for later splits.** With `secAnnual()`, the last two or
   three years before a split are usually restated and earlier ones aren't, so the series can jump.
 - **Not included:** figures by segment, product or share class, a company's own custom tags,

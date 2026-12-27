@@ -75,7 +75,7 @@ test_that("several units need a choice", {
 test_that("unhelpful input is explained", {
   x <- fact("2024-12-31", 1, "2025-02-01")
   expect_error(secAnnual(x, "netincomeloss"), "Did you mean NetIncomeLoss")
-  expect_error(secAnnual(x, "zzz"), "No figures tagged zzz\\.$")
+  expect_error(secAnnual(x, "zzz"), "tagged zzz\\. Search with secFindTag")
   expect_error(secAnnual("AAPL", "NetIncomeLoss"), "output of secCompanyFacts")
   expect_error(secAnnual(x, 5), "as text")
   quarter <- fact("2024-03-31", 1, "2024-05-01", form = "10-Q")
