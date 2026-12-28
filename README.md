@@ -144,6 +144,13 @@ megabytes.
 | `secCompanyFacts.wait` | `5` (seconds between requests; at least 0.1) |
 | `secCompanyFacts.cache_dir` | `tools::R_user_dir("secCompanyFacts", "cache")` |
 
+## How this package was made
+
+Randy Clayton designed and directed this package, and the code, tests and documentation were
+written mostly by Claude, Anthropic's AI model. It was tested on the SEC filings of about 3,700
+companies. Mistakes are still possible, so check important figures against the company's filings,
+and please [report any problems](https://github.com/randalleclayton/secCompanyFacts/issues).
+
 ## License
 
 MIT: free to use, change and share, with credit.
