@@ -17,3 +17,5 @@
 * www.sec.gov answers some automated link checks with HTTP 403. The addresses work in a browser.
 * Files are saved in `tools::R_user_dir("secCompanyFacts", "cache")`, or a folder the user
   chooses. `secClearCache()` deletes them.
+* The code, tests and documentation were written mostly by Claude, Anthropic's AI model, under the
+  maintainer's direction. The README says so too. The maintainer is responsible for the package.
