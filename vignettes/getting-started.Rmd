@@ -275,8 +275,14 @@ secFrame("NetIncomeLoss", 2025)
 #>   ...
 ```
 
-The first row is a mistake in a filing: the profit was $1.157 billion, and it was tagged as if it
-were a thousand times larger. That is why the next section matters.
+**The top earner in this list is wrong.** When this guide was written, in December 2026, Medline came
+first with a profit of $1,157 billion. It really earned $1.157 billion: the figure was tagged in the
+filing as if it were a thousand times larger. It may have been corrected by the time you read this.
+
+We left it in as a reminder that the SEC's data has mistakes in it. However hard we tried, we couldn't
+foresee and fix every kind, and a wrong fix would be harder to spot than the mistake. So this
+package gives you the figures as they were reported, with a warning in `secFinancials()` about some
+that look wrong. Check any figure that matters to you before you rely on it.
 
 ## Checking a figure
 
