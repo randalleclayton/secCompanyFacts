@@ -3,3 +3,5 @@
 .RData
 .Renviron
 .DS_Store
+/doc/
+/Meta/
