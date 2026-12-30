@@ -7,20 +7,20 @@
 secFindTag(facts, words = "")
 }
 \arguments{
-\item{facts}{Output of [secCompanyFacts()]. With several companies stacked,
+\item{facts}{Output of \code{\link[=secCompanyFacts]{secCompanyFacts()}}. With several companies stacked,
 the counts and dates cover all of them.}
 
-\item{words}{Words to look for, such as `"repurchase"` or
-`"earnings share diluted"`. All must be present, in any order; capitals
+\item{words}{Words to look for, such as \code{"repurchase"} or
+\code{"earnings share diluted"}. All must be present, in any order; capitals
 don't matter, and part of a word will do. Leave it out to list every tag.}
 }
 \value{
-A tibble with one row per tag and unit: `tag`, `label`, `unit`,
-  `filings` (how many filings use it), `first` and `last` (the earliest and
-  latest dates it has figures for), `taxonomy` and `description`.
+A tibble with one row per tag and unit: \code{tag}, \code{label}, \code{unit},
+\code{filings} (how many filings use it), \code{first} and \code{last} (the earliest and
+latest dates it has figures for), \code{taxonomy} and \code{description}.
 }
 \description{
-Tags have names such as `"PaymentsForRepurchaseOfCommonStock"`. This finds
+Tags have names such as \code{"PaymentsForRepurchaseOfCommonStock"}. This finds
 the ones a company uses from ordinary words, looking in the tag, its label and
 its definition.
 }
@@ -28,7 +28,7 @@ its definition.
 The likeliest tags come first: those with every word in their name or label
 before those where a word is only in the definition; then names or labels that
 start with your words; then tags still in use; then those in the most filings.
-Check `last`: a tag the company has stopped using has an old date there, and
+Check \code{last}: a tag the company has stopped using has an old date there, and
 another tag has probably taken over.
 }
 \examples{

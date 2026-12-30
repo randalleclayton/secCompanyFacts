@@ -13,9 +13,9 @@ secFinancials(
 )
 }
 \arguments{
-\item{symbol}{One or more ticker symbols, such as `"AAPL"`.}
+\item{symbol}{One or more ticker symbols, such as \code{"AAPL"}.}
 
-\item{metrics}{The figures you want, by their names in [secMetrics()].}
+\item{metrics}{The figures you want, by their names in \code{\link[=secMetrics]{secMetrics()}}.}
 
 \item{years}{How many of the latest fiscal years to give. The SEC's data goes
 back to about 2009.}
@@ -23,49 +23,49 @@ back to about 2009.}
 \item{last_12_months}{Add a row for the last twelve months?}
 
 \item{max_age_days}{Use the saved copy if it is no older than this many
-days. `0` always downloads; `Inf` never replaces a saved copy.}
+days. \code{0} always downloads; \code{Inf} never replaces a saved copy.}
 }
 \value{
-A tibble with one row per fiscal year, oldest first: `year`, then a
-  column for each of `metrics`. With several symbols, `symbol` comes first.
-  With `last_12_months`, `end` follows `year`, and a row may be added.
-  Amounts are in US dollars unless a message says otherwise. Ratios are
-  fractions: 0.25 is 25%.
+A tibble with one row per fiscal year, oldest first: \code{year}, then a
+column for each of \code{metrics}. With several symbols, \code{symbol} comes first.
+With \code{last_12_months}, \code{end} follows \code{year}, and a row may be added.
+Amounts are in US dollars unless a message says otherwise. Ratios are
+fractions: 0.25 is 25\%.
 }
 \description{
 A simple table with one row per fiscal year and one column per figure, such as
 revenue, earnings per share or return on equity. You don't need to know
-the SEC's tags. [secMetrics()] lists the figures you can ask for.
+the SEC's tags. \code{\link[=secMetrics]{secMetrics()}} lists the figures you can ask for.
 }
 \details{
-A figure is `NA` when the company didn't report it under any of the tags tried.
+A figure is \code{NA} when the company didn't report it under any of the tags tried.
 It doesn't mean zero: a company that pays no dividend usually reports nothing.
 
 Companies differ in how they report debt, and some don't report gross profit or
 operating income at all (banks and insurers, for example). To see exactly
-what a company reported, use [secCompanyFacts()] and [secAnnual()].
+what a company reported, use \code{\link[=secCompanyFacts]{secCompanyFacts()}} and \code{\link[=secAnnual]{secAnnual()}}.
 
 Filings contain mistakes. Figures are given as the SEC has them, but you get a
 warning if a dividend is far below what the company paid out, or if a number of
 shares doesn't fit the earnings per share. Other mistakes can go unnoticed.
 
-`year` is the calendar year in which the fiscal year ends; one ending in the
+\code{year} is the calendar year in which the fiscal year ends; one ending in the
 first week of January counts as the year before. Some companies, mostly
 retailers, name their years differently.
 }
 \section{The last 12 months}{
 
-With `last_12_months = TRUE`, a last row covers the twelve months to the latest
+With \code{last_12_months = TRUE}, a last row covers the twelve months to the latest
 quarterly report: the last fiscal year, plus this year to date, less the same
-part of last year. See [secTrailing()] for how that works. Its `year` is `NA`,
-and a column `end` gives the last day each row covers. Just after an annual
+part of last year. See \code{\link[=secTrailing]{secTrailing()}} for how that works. Its \code{year} is \code{NA},
+and a column \code{end} gives the last day each row covers. Just after an annual
 report, the last 12 months are the latest fiscal year, so there is no extra
 row, and a message says so.
 
-In that row, balances such as `debt` are those at the end of the latest quarter,
-and `shares_diluted` is that quarter's average, as averages can't be added up.
+In that row, balances such as \code{debt} are those at the end of the latest quarter,
+and \code{shares_diluted} is that quarter's average, as averages can't be added up.
 Earnings per share are added up, which is the usual way but not exact. More
-figures are `NA` than for a fiscal year, as quarterly reports have less in them.
+figures are \code{NA} than for a fiscal year, as quarterly reports have less in them.
 }
 
 \section{Stock splits}{

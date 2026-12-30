@@ -7,23 +7,23 @@
 secAnnual(facts, tag, unit = NULL)
 }
 \arguments{
-\item{facts}{Output of [secCompanyFacts()]. Several companies' facts can be
+\item{facts}{Output of \code{\link[=secCompanyFacts]{secCompanyFacts()}}. Several companies' facts can be
 stacked; each is handled separately.}
 
-\item{tag}{The tag, such as `"NetIncomeLoss"`; [secFindTag()] helps you find
+\item{tag}{The tag, such as \code{"NetIncomeLoss"}; \code{\link[=secFindTag]{secFindTag()}} helps you find
 it. Companies change tags over time, so you can give several, in order of preference: for each year, the
 first one with a figure is used.}
 
-\item{unit}{The unit, such as `"USD"`. Needed only when the annual figures
+\item{unit}{The unit, such as \code{"USD"}. Needed only when the annual figures
 are in more than one.}
 }
 \value{
 A tibble with one row per company and fiscal year, oldest first:
-  `cik`, `entity`, `end` (the last day of the fiscal year), `value`, `unit`,
-  `tag`, `form`, `filed` and `accn` (the filing the figure came from).
+\code{cik}, \code{entity}, \code{end} (the last day of the fiscal year), \code{value}, \code{unit},
+\code{tag}, \code{form}, \code{filed} and \code{accn} (the filing the figure came from).
 }
 \description{
-Boils the output of [secCompanyFacts()] down to one row per fiscal year for
+Boils the output of \code{\link[=secCompanyFacts]{secCompanyFacts()}} down to one row per fiscal year for
 one kind of figure. Quarterly figures are dropped. Where several annual
 reports give the same year, the latest filing is used, so revised figures
 replace the originals.
@@ -35,15 +35,15 @@ so a short year after a change of year end is left out. A balance, such as
 total assets, must fall on the last day of a fiscal year. If a company changed
 its year end, years can overlap; you get a warning with the dates.
 
-Filings can date the same year end a few days apart. `end` is the date the
+Filings can date the same year end a few days apart. \code{end} is the date the
 company uses most, whatever the tag, so that different figures can be joined
-by `cik` and `end`.
+by \code{cik} and \code{end}.
 }
 \section{Stock splits}{
 
 Per-share figures and share counts are as last reported. An annual report
 restates only the last two or three years after a split, so earlier years are
-on the old basis and the series can jump. [secFinancials()] adjusts for splits.
+on the old basis and the series can jump. \code{\link[=secFinancials]{secFinancials()}} adjusts for splits.
 }
 
 \examples{

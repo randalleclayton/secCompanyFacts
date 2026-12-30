@@ -7,43 +7,43 @@
 secCompanyFacts(symbol = NULL, CIK = NULL, max_age_days = 1)
 }
 \arguments{
-\item{symbol}{Ticker symbol, such as `"AAPL"`. Upper or lower case;
-`"BRK.B"` and `"BRK-B"` both work.}
+\item{symbol}{Ticker symbol, such as \code{"AAPL"}. Upper or lower case;
+\code{"BRK.B"} and \code{"BRK-B"} both work.}
 
-\item{CIK}{The SEC's number for the company: `320193`, `"0000320193"` or
-`"CIK0000320193"`. Use it for companies without a current ticker.}
+\item{CIK}{The SEC's number for the company: \code{320193}, \code{"0000320193"} or
+\code{"CIK0000320193"}. Use it for companies without a current ticker.}
 
 \item{max_age_days}{Use the saved copy if it is no older than this many
-days. `0` always downloads; `Inf` never replaces a saved copy.}
+days. \code{0} always downloads; \code{Inf} never replaces a saved copy.}
 }
 \value{
 A tibble with the columns
-  \describe{
-    \item{cik, entity}{The company's SEC number (10 digits, as text) and name.}
-    \item{taxonomy}{`"us-gaap"`, `"ifrs-full"`, `"dei"` and so on.}
-    \item{tag, label}{The figure's tag, such as `"NetIncomeLoss"`, and its
-      name in plain words.}
-    \item{unit}{`"USD"`, `"shares"`, `"USD/shares"` and so on.}
-    \item{start, end}{The period covered. `start` is `NA` for a balance on
-      one day.}
-    \item{value}{The figure.}
-    \item{fy, fp, form, filed, accn}{The *filing's* fiscal year and period,
-      form type, date and SEC accession number. `fy` and `fp` describe the
-      filing, not the figure: a 2025 10-K gives 2024's figures `fy` 2025.
-      Use `start` and `end` to tell which period a figure covers.}
-    \item{frame}{The SEC's calendar period for the figure, such as
-      `"CY2025Q4I"`, given on one row for each period it covers.}
-    \item{description}{The tag's full definition.}
-  }
+\describe{
+\item{cik, entity}{The company's SEC number (10 digits, as text) and name.}
+\item{taxonomy}{\code{"us-gaap"}, \code{"ifrs-full"}, \code{"dei"} and so on.}
+\item{tag, label}{The figure's tag, such as \code{"NetIncomeLoss"}, and its
+name in plain words.}
+\item{unit}{\code{"USD"}, \code{"shares"}, \code{"USD/shares"} and so on.}
+\item{start, end}{The period covered. \code{start} is \code{NA} for a balance on
+one day.}
+\item{value}{The figure.}
+\item{fy, fp, form, filed, accn}{The \emph{filing's} fiscal year and period,
+form type, date and SEC accession number. \code{fy} and \code{fp} describe the
+filing, not the figure: a 2025 10-K gives 2024's figures \code{fy} 2025.
+Use \code{start} and \code{end} to tell which period a figure covers.}
+\item{frame}{The SEC's calendar period for the figure, such as
+\code{"CY2025Q4I"}, given on one row for each period it covers.}
+\item{description}{The tag's full definition.}
+}
 }
 \description{
 Every figure the company has tagged in its SEC filings, back to about 2009:
-one row per figure per filing. Give either `symbol` or `CIK`, not both.
+one row per figure per filing. Give either \code{symbol} or \code{CIK}, not both.
 }
 \details{
 The same figure usually appears several times, because each filing repeats
 earlier periods for comparison. To keep one row per period, take the latest
-`filed`; see the README for an example.
+\code{filed}; see the README for an example.
 
 Figures broken down by segment, product or share class aren't in the SEC's
 service, so they aren't here either.

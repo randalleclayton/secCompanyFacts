@@ -7,7 +7,7 @@
 secCIK(symbol)
 }
 \arguments{
-\item{symbol}{Ticker symbol, such as `"AAPL"`.}
+\item{symbol}{Ticker symbol, such as \code{"AAPL"}.}
 }
 \value{
 The CIK, as 10 digits of text.

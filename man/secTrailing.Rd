@@ -7,22 +7,22 @@
 secTrailing(facts, tag, unit = NULL)
 }
 \arguments{
-\item{facts}{Output of [secCompanyFacts()]. Several companies' facts can be
+\item{facts}{Output of \code{\link[=secCompanyFacts]{secCompanyFacts()}}. Several companies' facts can be
 stacked; each is handled separately.}
 
-\item{tag}{The tag, such as `"NetIncomeLoss"`; [secFindTag()] helps you find
+\item{tag}{The tag, such as \code{"NetIncomeLoss"}; \code{\link[=secFindTag]{secFindTag()}} helps you find
 it. Companies change tags over time, so you can give several, in order of preference: for each year, the
 first one with a figure is used.}
 
-\item{unit}{The unit, such as `"USD"`. Needed only when the annual figures
+\item{unit}{The unit, such as \code{"USD"}. Needed only when the annual figures
 are in more than one.}
 }
 \value{
-A tibble with one row per company: `cik`, `entity`, `start` and `end`
-  (the first and last day covered; `start` is `NA` for a balance), `value`,
-  `unit`, `tag`, `year`, `ytd` and `ytd_before` (the parts: the last fiscal
-  year, this year to date, and the same part of last year; `NA` if not
-  needed), and `form`, `filed` and `accn` (the latest report used).
+A tibble with one row per company: \code{cik}, \code{entity}, \code{start} and \code{end}
+(the first and last day covered; \code{start} is \code{NA} for a balance), \code{value},
+\code{unit}, \code{tag}, \code{year}, \code{ytd} and \code{ytd_before} (the parts: the last fiscal
+year, this year to date, and the same part of last year; \code{NA} if not
+needed), and \code{form}, \code{filed} and \code{accn} (the latest report used).
 }
 \description{
 Gives one figure per company for the twelve months to its latest quarterly

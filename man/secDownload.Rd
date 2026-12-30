@@ -10,10 +10,10 @@ secDownload(url, file, max_age_days = 1)
 \item{url}{An address at sec.gov.}
 
 \item{file}{Where to save it. Folders are created as needed. A file ending in
-`.json` is saved only if it is valid JSON.}
+\code{.json} is saved only if it is valid JSON.}
 
 \item{max_age_days}{Use the saved copy if it is no older than this many
-days. `0` always downloads; `Inf` never replaces a saved copy.}
+days. \code{0} always downloads; \code{Inf} never replaces a saved copy.}
 }
 \value{
 The path of the file, invisibly.
@@ -26,7 +26,7 @@ the SEC refuses one, and doesn't download again what is already saved.
 }
 \details{
 If a download fails and there is an older copy, that is kept, with a warning
-of class `"sec_saved_copy"`. A refusal by the SEC has class `"sec_refused"` as
+of class \code{"sec_saved_copy"}. A refusal by the SEC has class \code{"sec_refused"} as
 well, whether it ends as that warning or as an error.
 }
 \examples{

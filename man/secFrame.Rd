@@ -14,26 +14,26 @@ secFrame(
 )
 }
 \arguments{
-\item{tag}{One tag, such as `"NetIncomeLoss"`. [secFindTag()] helps you find it.}
+\item{tag}{One tag, such as \code{"NetIncomeLoss"}. \code{\link[=secFindTag]{secFindTag()}} helps you find it.}
 
-\item{year}{Calendar year, such as `2025`.}
+\item{year}{Calendar year, such as \code{2025}.}
 
 \item{quarter}{Calendar quarter, 1 to 4. Leave it out for the full year. Few
 companies report a fourth quarter by itself, so for that quarter most are
 missing, except for balances.}
 
-\item{unit}{The unit, such as `"USD"`, `"shares"` or `"USD/shares"`.}
+\item{unit}{The unit, such as \code{"USD"}, \code{"shares"} or \code{"USD/shares"}.}
 
-\item{taxonomy}{`"us-gaap"`, or `"ifrs-full"` for companies using
-international standards, or `"dei"`.}
+\item{taxonomy}{\code{"us-gaap"}, or \code{"ifrs-full"} for companies using
+international standards, or \code{"dei"}.}
 
 \item{max_age_days}{Use the saved copy if it is no older than this many
-days. `0` always downloads; `Inf` never replaces a saved copy.}
+days. \code{0} always downloads; \code{Inf} never replaces a saved copy.}
 }
 \value{
-A tibble with one row per company, largest value first: `cik`,
-  `entity`, `location` (such as `"US-CA"`, often missing), `start` and `end` (`start` is `NA`
-  for a balance), `value`, `unit`, `tag` and `accn` (the filing it came from).
+A tibble with one row per company, largest value first: \code{cik},
+\code{entity}, \code{location} (such as \code{"US-CA"}, often missing), \code{start} and \code{end} (\code{start} is \code{NA}
+for a balance), \code{value}, \code{unit}, \code{tag} and \code{accn} (the filing it came from).
 }
 \description{
 One kind of figure, for one year or quarter, for every company that reported
@@ -43,20 +43,20 @@ rest. It takes a single request, however many companies there are.
 \details{
 Periods are calendar ones. The SEC puts each company's fiscal year in the
 calendar year it fits best, so 2025 holds Apple's year to September 2025.
-`start` and `end` give each company's actual dates.
+\code{start} and \code{end} give each company's actual dates.
 
 For a balance, such as total assets, you get the figure at the end of the
 year or quarter. Finding out that a tag is a balance can take a second request.
 
 Companies using another tag for the same thing are left out. The filers
 include funds, subsidiaries and companies that aren't listed; to keep those
-with a ticker symbol, match `cik` with [secTickers()].
+with a ticker symbol, match \code{cik} with \code{\link[=secTickers]{secTickers()}}.
 }
 \section{Mistakes in filings}{
 
 Figures are as the companies filed them, mistakes included, and the largest
 mistakes go to the top of the list. Some companies file millions as billions,
-for example. Check surprising figures against [secCompanyFacts()] or the
+for example. Check surprising figures against \code{\link[=secCompanyFacts]{secCompanyFacts()}} or the
 filing itself.
 }
 

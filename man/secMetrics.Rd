@@ -7,12 +7,12 @@
 secMetrics()
 }
 \value{
-A tibble with one row per figure: `metric` (the name to use), `unit`
-  (`"currency"`, `"per share"`, `"shares"` or `"ratio"`), `meaning`, and
-  `source` (the tags tried, in order, or how it is worked out).
+A tibble with one row per figure: \code{metric} (the name to use), \code{unit}
+(\code{"currency"}, \code{"per share"}, \code{"shares"} or \code{"ratio"}), \code{meaning}, and
+\code{source} (the tags tried, in order, or how it is worked out).
 }
 \description{
-Lists the names to use in [secFinancials()], what each one means, and where
+Lists the names to use in \code{\link[=secFinancials]{secFinancials()}}, what each one means, and where
 it comes from.
 }
 \examples{

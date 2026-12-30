@@ -8,7 +8,7 @@ secClearCache(older_than_days = 0)
 }
 \arguments{
 \item{older_than_days}{Delete only files saved more than this many days ago.
-`0` deletes them all.}
+\code{0} deletes them all.}
 }
 \value{
 The paths of the deleted files, invisibly.
@@ -20,9 +20,9 @@ them; they are downloaded again when needed.
 }
 \details{
 Only the files this package saves are deleted: companies' facts, frames and the
-ticker list, in the folder given by the option `secCompanyFacts.cache_dir`
-(by default, `tools::R_user_dir("secCompanyFacts", "cache")`). Files you saved
-with [secDownload()] are left alone.
+ticker list, in the folder given by the option \code{secCompanyFacts.cache_dir}
+(by default, \code{tools::R_user_dir("secCompanyFacts", "cache")}). Files you saved
+with \code{\link[=secDownload]{secDownload()}} are left alone.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

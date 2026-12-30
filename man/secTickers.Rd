@@ -10,8 +10,8 @@ secTickers(max_age_days = 30)
 \item{max_age_days}{Use the saved copy if it is no older than this.}
 }
 \value{
-A tibble with `symbol`, `cik` (10 digits, as text) and `name`. A
-  company with several share classes has a row for each.
+A tibble with \code{symbol}, \code{cik} (10 digits, as text) and \code{name}. A
+company with several share classes has a row for each.
 }
 \description{
 The SEC's list of ticker symbols
